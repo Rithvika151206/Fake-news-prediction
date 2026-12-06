@@ -1,0 +1,437 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Fake News Detection Using Machine Learning</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <!-- Top Navigation -->
+  <header class="navbar">
+    <div class="container nav-inner">
+      <a href="#home" class="brand" aria-label="Fake News Detection Home">
+        <span class="brand-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+            <path d="M9 12l2 2 4-4" />
+          </svg>
+        </span>
+        <span class="brand-text">
+          <span class="brand-title">VeriNews AI</span>
+          <span class="brand-subtitle">Fake News Detection</span>
+        </span>
+      </a>
+
+      <button
+        type="button"
+        class="nav-toggle"
+        id="navToggle"
+        aria-label="Toggle navigation menu"
+        aria-expanded="false"
+      >
+        <span></span><span></span><span></span>
+      </button>
+
+      <nav class="nav-links" id="navLinks">
+        <a href="#home" class="nav-link active" data-section="home">Home</a>
+        <a href="#analyzer" class="nav-link" data-section="analyzer">Analyzer</a>
+        <a href="#history" class="nav-link" data-section="history">History</a>
+        <a href="#about" class="nav-link" data-section="about">About Project</a>
+        <span class="api-status-pill" id="apiStatusPill" title="Backend ML Model Status">
+          <span class="status-dot"></span>
+          <span id="apiStatusText">Connecting...</span>
+        </span>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <!-- Hero / Home Introduction -->
+    <section id="home" class="hero-section">
+      <div class="container hero-grid">
+        <div class="hero-copy">
+          <div class="hero-badge">B.Tech CSE (Data Science) &bull; NLP &amp; Machine Learning</div>
+          <h1>Fake News Detection Using Machine Learning</h1>
+          <p class="hero-desc">
+            Verify news headlines and full-length articles in seconds. Powered by an end-to-end
+            Natural Language Processing pipeline, TF-IDF vectorization, and a Logistic Regression
+            classifier trained on 6,335 labeled real-world news articles.
+          </p>
+          <div class="hero-actions">
+            <a href="#analyzer" class="btn btn-light">Analyze News Article</a>
+            <a href="#about" class="btn btn-outline-light">View Model Metrics</a>
+          </div>
+        </div>
+
+        <div class="hero-stats-card">
+          <div class="stats-card-header">
+            <span>Trained Model Snapshot</span>
+            <span class="pill-navy-light">Logistic Regression</span>
+          </div>
+          <div class="hero-metrics-grid">
+            <div class="hero-metric">
+              <span class="metric-label">Test Accuracy</span>
+              <strong class="metric-value" id="heroAccuracy">--</strong>
+            </div>
+            <div class="hero-metric">
+              <span class="metric-label">F1-Score</span>
+              <strong class="metric-value" id="heroF1">--</strong>
+            </div>
+            <div class="hero-metric">
+              <span class="metric-label">Labeled Dataset</span>
+              <strong class="metric-value" id="heroDatasetSize">--</strong>
+            </div>
+            <div class="hero-metric">
+              <span class="metric-label">TF-IDF Vocabulary</span>
+              <strong class="metric-value" id="heroVocabSize">--</strong>
+            </div>
+          </div>
+          <p class="stats-card-footnote">
+            Metrics loaded live from the evaluated scikit-learn model on a 20% stratified test split.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- News Analyzer Workspace -->
+    <section id="analyzer" class="section">
+      <div class="container">
+        <div class="section-header">
+          <div>
+            <h2>News Credibility Analyzer</h2>
+            <p>Paste a news headline or complete article below to run real-time ML classification.</p>
+          </div>
+          <div class="sample-controls" id="sampleButtons">
+            <!-- Sample buttons populated from /api/metrics held_out_samples -->
+          </div>
+        </div>
+
+        <div class="analyzer-layout">
+          <!-- Input Panel -->
+          <div class="card input-card">
+            <div class="card-header">
+              <label for="newsInput" class="input-label">News Headline or Article Text</label>
+              <div class="text-counters">
+                <span id="wordCount">0 words</span>
+                <span>&bull;</span>
+                <span id="charCount">0 characters</span>
+              </div>
+            </div>
+
+            <textarea
+              id="newsInput"
+              class="news-textarea"
+              rows="11"
+              placeholder="Paste a news headline or full article here...&#10;&#10;Tip: Full articles provide richer TF-IDF n-gram context than short single-line headlines."
+            ></textarea>
+
+            <div id="inputAlert" class="alert alert-error hidden" role="alert">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="alert-icon">
+                <circle cx="12" cy="12" r="10"></circle>
+                <line x1="12" y1="8" x2="12" y2="12"></line>
+                <line x1="12" y1="16" x2="12.01" y2="16"></line>
+              </svg>
+              <span id="inputAlertText"></span>
+            </div>
+
+            <div class="input-actions">
+              <button type="button" id="clearBtn" class="btn btn-secondary">Clear Text</button>
+              <button type="button" id="checkBtn" class="btn btn-primary">
+                <span class="btn-spinner hidden" id="checkSpinner"></span>
+                <span id="checkBtnLabel">Check News</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Prediction Result Panel -->
+          <div class="card result-card" id="resultCard">
+            <!-- Empty Placeholder -->
+            <div id="resultPlaceholder" class="result-placeholder">
+              <div class="placeholder-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                  <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+                  <polyline points="14 2 14 8 20 8"></polyline>
+                  <line x1="16" y1="13" x2="8" y2="13"></line>
+                  <line x1="16" y1="17" x2="8" y2="17"></line>
+                  <polyline points="10 9 9 9 8 9"></polyline>
+                </svg>
+              </div>
+              <h3>Ready to Analyze</h3>
+              <p>
+                Enter a news headline or article on the left (or load one of the unseen test samples
+                above) and click <strong>Check News</strong> to see the ML prediction, confidence
+                score, and keyword explanation.
+              </p>
+            </div>
+
+            <!-- Live Prediction Content -->
+            <div id="resultContent" class="result-content hidden">
+              <div class="verdict-banner" id="verdictBanner">
+                <div class="verdict-left">
+                  <div class="verdict-icon" id="verdictIcon"></div>
+                  <div>
+                    <span class="verdict-eyebrow">Model Prediction</span>
+                    <div class="verdict-label" id="verdictLabel">REAL</div>
+                  </div>
+                </div>
+                <div class="confidence-badge">
+                  <span class="confidence-title">Confidence Score</span>
+                  <strong class="confidence-value" id="confidenceValue">0.0%</strong>
+                </div>
+              </div>
+
+              <!-- Probability Breakdown -->
+              <div class="prob-section">
+                <div class="prob-row">
+                  <div class="prob-header">
+                    <span class="prob-name real-text">REAL News Probability</span>
+                    <span class="prob-pct" id="probRealPct">0.0%</span>
+                  </div>
+                  <div class="progress-track">
+                    <div class="progress-fill fill-real" id="probRealBar" style="width: 0%"></div>
+                  </div>
+                </div>
+                <div class="prob-row">
+                  <div class="prob-header">
+                    <span class="prob-name fake-text">FAKE News Probability</span>
+                    <span class="prob-pct" id="probFakePct">0.0%</span>
+                  </div>
+                  <div class="progress-track">
+                    <div class="progress-fill fill-fake" id="probFakeBar" style="width: 0%"></div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Explanation -->
+              <div class="explanation-box">
+                <h4>How This Prediction Works</h4>
+                <p id="explanationText"></p>
+                <div class="token-stats" id="tokenStats"></div>
+              </div>
+
+              <!-- Influencing TF-IDF Signals -->
+              <div class="signals-box">
+                <h4>Top Contributing N-Grams (TF-IDF &times; Model Weights)</h4>
+                <p class="signals-hint">
+                  Terms extracted directly from your input ranked by Logistic Regression weight impact:
+                </p>
+                <div class="signals-list" id="signalsList"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- News Detection History Section -->
+    <section id="history" class="section section-tinted">
+      <div class="container">
+        <div class="section-header">
+          <div>
+            <h2>News Detection History</h2>
+            <p>All analyzed articles are persisted locally in SQLite for review and comparison.</p>
+          </div>
+          <div class="history-summary-pills">
+            <span class="summary-pill">Total: <strong id="histTotal">0</strong></span>
+            <span class="summary-pill pill-real">REAL: <strong id="histReal">0</strong></span>
+            <span class="summary-pill pill-fake">FAKE: <strong id="histFake">0</strong></span>
+          </div>
+        </div>
+
+        <div class="card history-card">
+          <div class="history-toolbar">
+            <div class="filter-group" role="group" aria-label="Filter history by prediction">
+              <button type="button" class="filter-btn active" data-filter="ALL">All</button>
+              <button type="button" class="filter-btn" data-filter="REAL">REAL Only</button>
+              <button type="button" class="filter-btn" data-filter="FAKE">FAKE Only</button>
+            </div>
+            <div class="history-toolbar-right">
+              <input
+                type="search"
+                id="historySearch"
+                class="search-input"
+                placeholder="Search history snippets..."
+                aria-label="Search detection history"
+              />
+              <button type="button" id="clearHistoryBtn" class="btn btn-danger-outline">
+                Clear History
+              </button>
+            </div>
+          </div>
+
+          <div id="historyList" class="history-list">
+            <div class="history-empty">No news articles checked yet. Run an analysis above!</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- About Project & Model Evaluation Section -->
+    <section id="about" class="section">
+      <div class="container">
+        <div class="section-header">
+          <div>
+            <h2>About Project &amp; Methodology</h2>
+            <p>
+              End-to-end NLP architecture, dataset statistics, and real evaluation metrics on held-out
+              test data.
+            </p>
+          </div>
+        </div>
+
+        <!-- Pipeline Steps -->
+        <div class="pipeline-grid">
+          <article class="card pipeline-step">
+            <span class="step-num">01</span>
+            <h3>Real Labeled Dataset</h3>
+            <p>
+              Trained on <code>fake_or_real_news.csv</code> containing
+              <strong id="aboutTotalRows">6,335</strong> news articles balanced across REAL and FAKE
+              classes, split 80/20 with stratification.
+            </p>
+          </article>
+          <article class="card pipeline-step">
+            <span class="step-num">02</span>
+            <h3>NLP Text Preprocessing</h3>
+            <p>
+              Cleans URLs, HTML tags, and non-alphabetic symbols; lowercases text; removes English
+              stopwords; and applies WordNet lemmatization via NLTK.
+            </p>
+          </article>
+          <article class="card pipeline-step">
+            <span class="step-num">03</span>
+            <h3>TF-IDF Vectorization</h3>
+            <p>
+              Transforms normalized text into 30,000 unigram &amp; bigram TF-IDF features with
+              sublinear term-frequency scaling to capture phrase patterns.
+            </p>
+          </article>
+          <article class="card pipeline-step">
+            <span class="step-num">04</span>
+            <h3>Logistic Regression</h3>
+            <p>
+              Selected over Multinomial Naive Bayes for higher accuracy and well-calibrated class
+              probabilities (<code>predict_proba</code>) for confidence scoring.
+            </p>
+          </article>
+        </div>
+
+        <!-- Evaluation Metrics & Confusion Matrix -->
+        <div class="evaluation-grid">
+          <div class="card eval-card">
+            <h3>Primary Model Performance (Test Split)</h3>
+            <p class="eval-sub" id="evalDatasetSub">Loading evaluation metrics...</p>
+
+            <div class="metrics-kpi-grid">
+              <div class="kpi-box">
+                <span>Accuracy</span>
+                <strong id="metricAccuracy">--</strong>
+              </div>
+              <div class="kpi-box">
+                <span>Precision</span>
+                <strong id="metricPrecision">--</strong>
+              </div>
+              <div class="kpi-box">
+                <span>Recall</span>
+                <strong id="metricRecall">--</strong>
+              </div>
+              <div class="kpi-box">
+                <span>F1-Score</span>
+                <strong id="metricF1">--</strong>
+              </div>
+            </div>
+
+            <h4 class="table-heading">Model Comparison</h4>
+            <div class="table-wrap">
+              <table class="comparison-table">
+                <thead>
+                  <tr>
+                    <th>Classifier</th>
+                    <th>Accuracy</th>
+                    <th>Precision</th>
+                    <th>Recall</th>
+                    <th>F1-Score</th>
+                  </tr>
+                </thead>
+                <tbody id="comparisonTableBody">
+                  <tr>
+                    <td colspan="5">Loading...</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="card eval-card">
+            <h3>Confusion Matrix (Logistic Regression)</h3>
+            <p class="eval-sub">Actual vs. Predicted labels on the 20% unseen test set</p>
+
+            <div class="cm-wrapper">
+              <div class="cm-y-axis">Actual Label</div>
+              <div class="cm-main">
+                <div class="cm-x-axis">Predicted Label</div>
+                <div class="cm-grid">
+                  <div class="cm-corner"></div>
+                  <div class="cm-col-head">Pred: FAKE</div>
+                  <div class="cm-col-head">Pred: REAL</div>
+
+                  <div class="cm-row-head">Actual: FAKE</div>
+                  <div class="cm-cell cm-correct">
+                    <span class="cm-count" id="cmTN">--</span>
+                    <span class="cm-tag">True FAKE</span>
+                  </div>
+                  <div class="cm-cell cm-error">
+                    <span class="cm-count" id="cmFP">--</span>
+                    <span class="cm-tag">False REAL</span>
+                  </div>
+
+                  <div class="cm-row-head">Actual: REAL</div>
+                  <div class="cm-cell cm-error">
+                    <span class="cm-count" id="cmFN">--</span>
+                    <span class="cm-tag">False FAKE</span>
+                  </div>
+                  <div class="cm-cell cm-correct">
+                    <span class="cm-count" id="cmTP">--</span>
+                    <span class="cm-tag">True REAL</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="tech-stack-row">
+              <span class="tech-chip">Python 3</span>
+              <span class="tech-chip">Scikit-learn</span>
+              <span class="tech-chip">NLTK</span>
+              <span class="tech-chip">TF-IDF</span>
+              <span class="tech-chip">Starlette / Uvicorn</span>
+              <span class="tech-chip">SQLite</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="container footer-inner">
+      <p>
+        <strong>Fake News Detection Using Machine Learning</strong> &mdash; B.Tech CSE (Data
+        Science) Project
+      </p>
+      <p class="footer-note">
+        Note: Predictions reflect statistical language patterns in the training corpus and should
+        complement human fact-checking.
+      </p>
+    </div>
+  </footer>
+
+  <script src="/app.js"></script>
+</body>
+</html>

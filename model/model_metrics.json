@@ -1,0 +1,163 @@
+{
+  "trained_at": "2026-12-06T08:13:30.592250+00:00",
+  "dataset": {
+    "name": "Fake and Real News Dataset (fake_or_real_news.csv)",
+    "total_samples": 6335,
+    "train_samples": 5068,
+    "test_samples": 1267,
+    "class_distribution": {
+      "REAL": 3171,
+      "FAKE": 3164
+    }
+  },
+  "vectorizer": {
+    "type": "TfidfVectorizer",
+    "ngram_range": [
+      1,
+      2
+    ],
+    "vocabulary_size": 30000,
+    "max_features": 30000,
+    "sublinear_tf": true
+  },
+  "primary_model": {
+    "name": "Logistic Regression",
+    "classes": [
+      "FAKE",
+      "REAL"
+    ],
+    "supports_confidence": true,
+    "metrics": {
+      "accuracy": 0.9353,
+      "precision": 0.9354,
+      "recall": 0.9353,
+      "f1_score": 0.9353,
+      "per_class": {
+        "FAKE": {
+          "precision": 0.9298,
+          "recall": 0.9415,
+          "f1_score": 0.9356
+        },
+        "REAL": {
+          "precision": 0.9409,
+          "recall": 0.929,
+          "f1_score": 0.9349
+        }
+      },
+      "confusion_matrix": {
+        "labels": [
+          "FAKE",
+          "REAL"
+        ],
+        "matrix": [
+          [
+            596,
+            37
+          ],
+          [
+            45,
+            589
+          ]
+        ]
+      }
+    }
+  },
+  "comparison_models": [
+    {
+      "name": "Logistic Regression (Selected)",
+      "metrics": {
+        "accuracy": 0.9353,
+        "precision": 0.9354,
+        "recall": 0.9353,
+        "f1_score": 0.9353,
+        "per_class": {
+          "FAKE": {
+            "precision": 0.9298,
+            "recall": 0.9415,
+            "f1_score": 0.9356
+          },
+          "REAL": {
+            "precision": 0.9409,
+            "recall": 0.929,
+            "f1_score": 0.9349
+          }
+        },
+        "confusion_matrix": {
+          "labels": [
+            "FAKE",
+            "REAL"
+          ],
+          "matrix": [
+            [
+              596,
+              37
+            ],
+            [
+              45,
+              589
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "name": "Multinomial Naive Bayes",
+      "metrics": {
+        "accuracy": 0.9069,
+        "precision": 0.9069,
+        "recall": 0.9069,
+        "f1_score": 0.9069,
+        "per_class": {
+          "FAKE": {
+            "precision": 0.9017,
+            "recall": 0.9131,
+            "f1_score": 0.9074
+          },
+          "REAL": {
+            "precision": 0.9121,
+            "recall": 0.9006,
+            "f1_score": 0.9063
+          }
+        },
+        "confusion_matrix": {
+          "labels": [
+            "FAKE",
+            "REAL"
+          ],
+          "matrix": [
+            [
+              578,
+              55
+            ],
+            [
+              63,
+              571
+            ]
+          ]
+        }
+      }
+    }
+  ],
+  "held_out_samples": [
+    {
+      "title": "Should 'Birthright Citizenship' Be Abolished? - Room for Debate - NYTimes.com",
+      "content": "Should 'Birthright Citizenship' Be Abolished? - Room for Debate - NYTimes.com\n\n\u201cBirthright citizenship,\u201d the constitutional rule that a child born in and under the jurisdiction of the United States is a U.S. citizen, is in the news a lot these days. Several G.O.P. candidates, including Chris Christie, Ted Cruz, Lindsey Graham, Bobby Jindal, Rand Paul, Rick Santorum and Scott Walker, have joined Donald Trump in calling for an end to this rule \u2014 or at the very least questioning it \u2014 as part of their immigration platforms.\n\nShould birthright citizenship be abolished and, if so, what impact would it have in the United States? What alternative citizenship model should the U.S. adopt instead?",
+      "ground_truth": "REAL"
+    },
+    {
+      "title": "Obama Plans to Press Ahead With Guantanamo Bay Closure",
+      "content": "Obama Plans to Press Ahead With Guantanamo Bay Closure\n\nThe White House is emphasizing President\u00a0Barack Obama\u2019s willingness to take executive action to meet one of his earliest campaign promises \u2013 closing the prison in Guantanamo Bay, Cuba \u2013 a rhetorical shift that suggests growing recognition that Congress is unlikely to take the steps needed to shutter the controversial facility.",
+      "ground_truth": "REAL"
+    },
+    {
+      "title": "Kenyan refugee kills co-worker, self",
+      "content": "Kenyan refugee kills co-worker, self\n\nKenyan refugee kills co-worker, self 3 others shot by 'hard worker' fired from job Published: 6 mins ago \nROANOKE, Va. (AP) \u2014 A refugee from Kenya killed one former co-worker, wounded three others and then killed himself Tuesday in a workplace shooting that authorities are still trying to unravel in Virginia, police said. \nGetachew Fekede, 53, had entered the U.S. through a refugee immigration program and worked for the railcar manufacturer FreightCar America before being fired in March when he stopped showing up for work, Roanoke Police Chief Tim Jones told reporters. \nA neighbor told the Associated Press that Fekede quit his job over being harassed by a co-worker. Clarence Jones said Fedeke would send money to his mother back in Kenya and had grown concerned about his finances.",
+      "ground_truth": "FAKE"
+    },
+    {
+      "title": "This Irish TV channel killed their weather presenter for Halloween",
+      "content": "This Irish TV channel killed their weather presenter for Halloween\n\nNext Swipe left/right This Irish TV channel killed their weather presenter for Halloween What did you do to celebrate Halloween last night? Irish language broadcaster TG4 killed their weather presenter. RIP Caitl\u00edn Nic Aoidh. Wtf just happened to caitlin on the weather tonight? #TG4XX pic.twitter.com/IOUR3xiLgy",
+      "ground_truth": "FAKE"
+    }
+  ]
+}
